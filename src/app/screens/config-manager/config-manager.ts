@@ -751,9 +751,8 @@ export class ConfigManager implements OnInit {
     this.dirty.set(true);
   }
 
-  /** Every Basics field *except* the two names, which need `couple` written
-   *  alongside the deprecated pair — `setCoupleFirstName` below, and no other
-   *  path (T392). */
+  /** Every Basics field *except* the two names, which live on `couple` —
+   *  `setCoupleFirstName` below, and no other path (T392). */
   protected setBasics(
     patch: Partial<
       Pick<ConfigState, 'tagline' | 'date' | 'rsvpDeadline' | 'country' | 'city'>
@@ -763,22 +762,20 @@ export class ConfigManager implements OnInit {
   }
 
   /**
-   * Basics' bride/groom name fields (T392). `GET /v1/config` derives the two
-   * displayed names from `couple.<role>.firstName` whenever the row has a
-   * `couple`, falling back to the deprecated pair when it does not
-   * (`wedding-api` T252) — so writing `brideName`/`groomName` alone changes
-   * nothing any surface reads. Write **both**, until ADR-0037's contract phase
-   * drops the pair.
+   * Basics' bride/groom name fields. They write `couple.<role>.firstName` and
+   * nothing else (T398, hub ADR-0048 Stage 1): the top-level `brideName`/
+   * `groomName` are response fields the API derives from `couple`, still read
+   * by the app but never sent back — `sanitizedConfig` drops them.
    *
    * The whole `couple` object goes up, not the one changed field:
    * `updateWeddingConfig` merges shallowly (`{ ...config, ...update }`), so a
    * partial `couple` *replaces* the stored one and drops `id`, `lastName`,
    * `email` and `phoneNumber`.
    *
-   * With no stored `couple` the deprecated field travels alone: `coupleSchema`
-   * requires `id`, `lastName` and `phoneNumber`, so a valid `couple` cannot be
-   * built from a first name and inventing one would 400 the whole PATCH.
-   * Production has a `couple`; a fresh or seeded environment may not.
+   * With no stored `couple` there is nothing to edit: `coupleSchema` requires
+   * `id`, `lastName` and `phoneNumber`, so a valid one cannot be built from a
+   * first name. The template disables both inputs in that case, and this
+   * leaves the draft untouched rather than marking it dirty.
    *
    * What this is **not**: a refresh of `couple` from the bride's and groom's
    * USER documents. That staleness — why editing a name under "The couple"
@@ -786,16 +783,12 @@ export class ConfigManager implements OnInit {
    * pattern with the contacts digests rather than a patch to one field.
    */
   protected setCoupleFirstName(role: CoupleRole, firstName: string): void {
-    this.mutate((c) => {
-      const deprecated = role === 'bride' ? { brideName: firstName } : { groomName: firstName };
-      const couple = c.couple;
-      if (!couple) return { ...c, ...deprecated };
-      return {
-        ...c,
-        ...deprecated,
-        couple: { ...couple, [role]: { ...couple[role], firstName } },
-      };
-    });
+    const couple = this.cfg().couple;
+    if (!couple) return;
+    this.mutate((c) => ({
+      ...c,
+      couple: { ...couple, [role]: { ...couple[role], firstName } },
+    }));
   }
 
   protected setLanguageLabel(code: LangCode, value: string): void {
@@ -1466,8 +1459,17 @@ export class ConfigManager implements OnInit {
     return Object.keys(sanitized).length > 0 ? sanitized : undefined;
   }
 
-  private sanitizedConfig(): ConfigState {
-    return { ...this.cfg(), generalInfo: this.sanitizedGeneralInfo() };
+  /** The save payload. `cfg()` is the whole GET response, so the derived
+   *  `brideName`/`groomName` have to be taken out here — not writing them in
+   *  `setCoupleFirstName` alone would still echo them back (T398). */
+  private sanitizedConfig(): Partial<ConfigState> {
+    const config: Partial<ConfigState> = {
+      ...this.cfg(),
+      generalInfo: this.sanitizedGeneralInfo(),
+    };
+    delete config.brideName;
+    delete config.groomName;
+    return config;
   }
 
   protected inputValue(event: Event): string {
