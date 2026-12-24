@@ -8,7 +8,11 @@
 > about the client already running in someone's hand.
 
 ### T294 — Recognise the too-old-client error and offer a reload
-- **Status:** todo
+- **Status:** done — the agreed error is HTTP **426** with code **`CLIENT_OUTDATED`** (product owner,
+  2026-12-24), both required to match (`src/app/core/helper/outdated-client.ts`). `wedding-api` T227
+  must send `new HttpException({ code: 'CLIENT_OUTDATED' }, 426)`, which its `AllExceptionsFilter`
+  nests as `message.code`. Raised in `unauthorized.interceptor.ts`, shown by the existing
+  `app-confirm-dialog` at the app root: a dialog, not a toast, because the DS says a toast never asks
 - **Owner:** agent (implementer)
 - **Depends on:** `wedding-api` T227 (which defines the error), and agreeing its exact code with that
   task **before** either ships

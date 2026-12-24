@@ -725,6 +725,12 @@
       "hint": "Máximo 30 caracteres"
     }
   },
+  "appUpdate": {
+    "title": "Hay una versión más reciente",
+    "message": "Recarga la página para seguir usando la aplicación. Los cambios que no hayas guardado se perderán.",
+    "reload": "Recargar",
+    "later": "Ahora no"
+  },
   "consentBanner": {
     "message": "Nos gustaría usar un poco de analítica para ver cuántos invitados nos visitan — nada más.",
     "note": "Sin publicidad, sin perfiles. Puedes cambiar de idea cuando quieras.",

@@ -1,8 +1,23 @@
 @if (weddingConfigPublicError()) {
-  <app-error (retry)="retryLoadConfig()"></app-error>
+  <!-- An outdated bundle can fail this very first call (T294): the reload
+       prompt below is the answer then, not the generic error screen. -->
+  @if (!appUpdate.promptOpen()) {
+    <app-error (retry)="retryLoadConfig()"></app-error>
+  }
 } @else if (weddingConfigPublicLoading() || !localeSettled()) {
   <app-loading></app-loading>
 } @else {
   <router-outlet />
 }
 <app-consent-banner />
+<!-- Last in the DOM and outside the outlet, so it reaches every route,
+     signed in or not, and stacks above any modal a screen already has open. -->
+<app-confirm-dialog
+  [open]="appUpdate.promptOpen()"
+  [title]="'appUpdate.title' | translate"
+  [message]="'appUpdate.message' | translate"
+  [confirmLabel]="'appUpdate.reload' | translate"
+  [cancelLabel]="'appUpdate.later' | translate"
+  (confirm)="appUpdate.reload()"
+  (cancel)="appUpdate.dismiss()"
+/>

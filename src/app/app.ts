@@ -1,20 +1,31 @@
 import { Component, inject, computed } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import { ConfigurationService, TranslateLanguageService } from './core';
+import { AppUpdateService, ConfigurationService, TranslateLanguageService } from './core';
 
 import { ThemeService } from './core/theme.service';
 import { AppLoadingComponent, AppErrorComponent } from './shared';
+import { ConfirmDialog } from './shared/confirm-dialog/confirm-dialog';
 import { ConsentBanner } from './shared/consent-banner/consent-banner';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, AppLoadingComponent, AppErrorComponent, ConsentBanner],
+  imports: [
+    RouterOutlet,
+    AppLoadingComponent,
+    AppErrorComponent,
+    ConsentBanner,
+    ConfirmDialog,
+    TranslatePipe,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   private readonly configurationService = inject(ConfigurationService);
+
+  protected readonly appUpdate = inject(AppUpdateService);
 
   // Instantiated here so the data-theme attribute is applied on startup.
   protected readonly theme = inject(ThemeService);

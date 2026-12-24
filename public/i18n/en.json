@@ -725,6 +725,12 @@
       "hint": "Max 30 characters"
     }
   },
+  "appUpdate": {
+    "title": "A newer version is available",
+    "message": "Reload the page to keep using the app. Any changes you haven't saved will be lost.",
+    "reload": "Reload",
+    "later": "Not now"
+  },
   "consentBanner": {
     "message": "We'd like to use a little analytics to see how many guests are visiting — nothing more.",
     "note": "No ads, no profiles. You can change your mind whenever you like.",
