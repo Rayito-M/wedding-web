@@ -175,7 +175,7 @@ never by its letter alone.
 | **T291** | Guest-list column + guest-detail row | done | `20-phase-p-last-seen` |
 | **T292** | People directory: show `lastSeen` for a couple viewer | done | `20-phase-p-last-seen` |
 | **T293** | Guest manager: drop the `GuestLastSeenService` workaround | done | `20-phase-p-last-seen` |
-| **T294** | Recognise the too-old-client error and offer a reload | todo | `21-phase-q-the-stale-bundle-problem` |
+| **T294** | Recognise the too-old-client error and offer a reload | done | `21-phase-q-the-stale-bundle-problem` |
 | **T295** | Venue name on every timeline row | done | `22-phase-r-design-system-update` |
 | **T296** | Travel screen on real config data, with an address-driven embedded map | done | `22-phase-r-design-system-update` |
 | **T297** | Config manager: edit every language at once, and flag key moments | done | `22-phase-r-design-system-update` |

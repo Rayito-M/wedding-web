@@ -725,6 +725,12 @@
       "hint": "30 caractères maximum"
     }
   },
+  "appUpdate": {
+    "title": "Une version plus récente est disponible",
+    "message": "Rechargez la page pour continuer à utiliser l'application. Les modifications non enregistrées seront perdues.",
+    "reload": "Recharger",
+    "later": "Pas maintenant"
+  },
   "consentBanner": {
     "message": "Nous aimerions utiliser un peu d'analytique pour voir combien d'invités nous visitent — rien de plus.",
     "note": "Pas de publicité, pas de profilage. Vous pouvez changer d'avis à tout moment.",

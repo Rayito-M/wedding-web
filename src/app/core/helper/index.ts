@@ -3,6 +3,7 @@ export * from './auth-ttl';
 export * from './last-seen-label';
 export * from './madrid-today';
 export * from './media-signal';
+export * from './outdated-client';
 export * from './partner-account';
 export * from './rsvp-deadline-label';
 export * from './rsvp-draft';

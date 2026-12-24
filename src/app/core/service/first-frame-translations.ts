@@ -5,8 +5,10 @@ import type { LangCode } from '../../model';
  *
  * The app paints its first frame before `/i18n/<lang>.json` arrives, and the
  * only translatable surfaces on that frame are the root-mounted consent
- * banner and the tab title (`TranslatedTitleStrategy` resolves `titles.*`
- * with `instant()` on every navigation). These strings are inlined so that
+ * banner, the root-mounted reload prompt (T294 — the very first API call can
+ * be the one an outdated bundle fails) and the tab title
+ * (`TranslatedTitleStrategy` resolves `titles.*` with `instant()` on every
+ * navigation). These strings are inlined so that
  * frame carries real copy instead of raw keys; everything else stays in the
  * locale files, which remain the source of truth — every value here MUST be
  * byte-identical to its `public/i18n/<lang>.json` entry, and
@@ -18,6 +20,11 @@ import type { LangCode } from '../../model';
  */
 export const FIRST_FRAME_TRANSLATIONS: Record<LangCode, Record<string, string>> = {
   es: {
+    'appUpdate.title': 'Hay una versión más reciente',
+    'appUpdate.message':
+      'Recarga la página para seguir usando la aplicación. Los cambios que no hayas guardado se perderán.',
+    'appUpdate.reload': 'Recargar',
+    'appUpdate.later': 'Ahora no',
     'consentBanner.message':
       'Nos gustaría usar un poco de analítica para ver cuántos invitados nos visitan — nada más.',
     'consentBanner.note': 'Sin publicidad, sin perfiles. Puedes cambiar de idea cuando quieras.',
@@ -42,6 +49,11 @@ export const FIRST_FRAME_TRANSLATIONS: Record<LangCode, Record<string, string>> 
     'titles.privacyPolicy': 'Sara & Christophe · Política de privacidad',
   },
   en: {
+    'appUpdate.title': 'A newer version is available',
+    'appUpdate.message':
+      "Reload the page to keep using the app. Any changes you haven't saved will be lost.",
+    'appUpdate.reload': 'Reload',
+    'appUpdate.later': 'Not now',
     'consentBanner.message':
       "We'd like to use a little analytics to see how many guests are visiting — nothing more.",
     'consentBanner.note': 'No ads, no profiles. You can change your mind whenever you like.',
@@ -66,6 +78,11 @@ export const FIRST_FRAME_TRANSLATIONS: Record<LangCode, Record<string, string>> 
     'titles.privacyPolicy': 'Sara & Christophe · Privacy policy',
   },
   fr: {
+    'appUpdate.title': 'Une version plus récente est disponible',
+    'appUpdate.message':
+      "Rechargez la page pour continuer à utiliser l'application. Les modifications non enregistrées seront perdues.",
+    'appUpdate.reload': 'Recharger',
+    'appUpdate.later': 'Pas maintenant',
     'consentBanner.message':
       "Nous aimerions utiliser un peu d'analytique pour voir combien d'invités nous visitent — rien de plus.",
     'consentBanner.note':

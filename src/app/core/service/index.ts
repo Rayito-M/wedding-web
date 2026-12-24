@@ -1,3 +1,4 @@
+export * from './app-update.service';
 export * from './configuration.service';
 export * from './consent.service';
 export * from './first-frame-translation.handler';
