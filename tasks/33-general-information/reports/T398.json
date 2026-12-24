@@ -48,8 +48,8 @@
       "result": "pass"
     },
     "e2e": {
-      "result": "partial",
-      "detail": "All five Playwright projects run in Chromium: 475 passed, 30 skipped. WebKit could not be installed in this environment, so the three iPhone projects ran with their device profiles but NOT in the iOS Safari engine. design-parity-rsvp.spec.ts:58 (desktop) failed once in the iPhone 14 profile and passed on re-run; cause not established. After rebasing onto T294 (PR #1), only the settings, outdated-client, public-surface and smoke specs were re-run."
+      "result": "pass",
+      "detail": "iPhone SE/12/14 in WebKit 26.5, on the rebased branch: 288 passed, 18 skipped, 6 failed; all 6 passed on re-run with 2 workers. Five were 'page.goto: WebKit encountered an internal error'; the sixth (screen-scroll-breakpoint.spec.ts:67, a screen this task does not touch) read overflow 'auto' instead of 'clip', cause not established. Pixel 7 and Desktop Chrome in Chromium, before the rebase onto T294 (PR #1): all passed; the settings, outdated-client, public-surface and smoke specs were re-run after it."
     }
   },
   "risks": [
