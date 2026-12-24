@@ -647,7 +647,8 @@
   the reference for what is true); hub ADR-0047 §3
 
 ### T398 — Basics writes only the couple digest (ADR-0048 Stage 1, deploys first)
-- **Status:** todo
+- **Status:** done (2026-12-24) — in code; **not deployed**, and `wedding-api` T254 waits on the
+  deploy, not on this commit
 - **Owner:** agent (implementer)
 - **Depends on:** T392 (which made Basics write both halves)
 - **ADR:** hub **ADR-0048** — required reading, particularly the two-stage split and why this one

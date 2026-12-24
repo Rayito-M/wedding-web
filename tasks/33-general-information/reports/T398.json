@@ -1,0 +1,66 @@
+{
+  "task": "T398",
+  "status": "complete",
+  "summary": "Settings → Basics writes only couple.<role>.firstName. The deprecated branch and the no-couple fallback are gone from setCoupleFirstName, and sanitizedConfig() now drops brideName/groomName from the payload: cfg() is the whole GET response, so removing the write alone would still have echoed both fields back on every save. The two inputs read the draft couple first, since the top-level names no longer follow an edit.",
+  "acceptance": [
+    {
+      "criterion": "setCoupleFirstName writes only couple.<role>.firstName; the no-couple fallback goes",
+      "met": true,
+      "evidence": "config-manager.ts setCoupleFirstName returns without touching the draft when there is no couple, and config-manager.html disables both name inputs in that case."
+    },
+    {
+      "criterion": "T392 specs updated, not deleted; the whole-couple assertion survives",
+      "met": true,
+      "evidence": "Both rename specs keep toEqual on the complete couple object. The no-couple spec now asserts the inputs are locked."
+    },
+    {
+      "criterion": "A spec asserting the PATCH payload has no brideName/groomName",
+      "met": true,
+      "evidence": "expectNoTopLevelNames() in both rename specs and in 'does not echo brideName/groomName back when another field is saved'."
+    },
+    {
+      "criterion": "i18n keys configManager.field.brideName/.groomName not renamed",
+      "met": true,
+      "evidence": "No locale file touched."
+    }
+  ],
+  "deviations": [
+    "The task does not say what the inputs do without a couple. They are disabled, using the input's existing locked style, rather than accepting text that would be dropped.",
+    "The e2e admin config fixture gained a couple, matching production's shape."
+  ],
+  "checks": {
+    "typecheck": {
+      "result": "pass"
+    },
+    "lint": {
+      "result": "pass",
+      "detail": "ESLint clean; stylelint no new violations; ds fidelity 31/31."
+    },
+    "test": {
+      "result": "pass",
+      "after": {
+        "files": 54,
+        "passed": 693,
+        "failing": 0
+      }
+    },
+    "build": {
+      "result": "pass"
+    },
+    "e2e": {
+      "result": "pass",
+      "detail": "iPhone SE/12/14 in WebKit 26.5, on the rebased branch: 288 passed, 18 skipped, 6 failed; all 6 passed on re-run with 2 workers. Five were 'page.goto: WebKit encountered an internal error'; the sixth (screen-scroll-breakpoint.spec.ts:67, a screen this task does not touch) read overflow 'auto' instead of 'clip', cause not established. Pixel 7 and Desktop Chrome in Chromium, before the rebase onto T294 (PR #1): all passed; the settings, outdated-client, public-surface and smoke specs were re-run after it."
+    }
+  },
+  "risks": [
+    {
+      "risk": "Between this deploy and wedding-api T254, a rename leaves the stored brideName/groomName stale. Nothing shown reads them while couple is present, but scripts/migration/check-config-row.sh will report the mismatch as a failure.",
+      "surfaces_at": "wedding-api T254's precondition check"
+    },
+    {
+      "risk": "Hub ADR-0048 is not on wedding-architecture's main on GitHub; this was implemented from the task text and wedding-api T254.",
+      "surfaces_at": "hub"
+    }
+  ],
+  "decisions_needed": []
+}

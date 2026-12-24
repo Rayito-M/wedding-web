@@ -142,7 +142,8 @@
                   <input
                     app-input
                     type="text"
-                    [value]="cfg().brideName"
+                    [value]="cfg().couple?.bride?.firstName ?? cfg().brideName"
+                    [disabled]="!cfg().couple"
                     (input)="setCoupleFirstName('bride', inputValue($event))"
                   />
                 </label>
@@ -151,7 +152,8 @@
                   <input
                     app-input
                     type="text"
-                    [value]="cfg().groomName"
+                    [value]="cfg().couple?.groom?.firstName ?? cfg().groomName"
+                    [disabled]="!cfg().couple"
                     (input)="setCoupleFirstName('groom', inputValue($event))"
                   />
                 </label>

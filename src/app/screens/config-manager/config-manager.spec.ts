@@ -713,7 +713,7 @@ describe('ConfigManager — Good to know authoring (T384)', () => {
     // The payload rides the ordinary config PATCH: the rest of the document
     // travels with it, version included.
     expect(lastUpdate!.version).toBe(BASE_CONFIG.version);
-    expect(lastUpdate!.brideName).toBe(BASE_CONFIG.brideName);
+    expect(lastUpdate!.city).toBe(BASE_CONFIG.city);
   });
 
   it('drops a section the couple has emptied rather than sending it blank', async () => {
@@ -742,19 +742,18 @@ describe('ConfigManager — Good to know authoring (T384)', () => {
 });
 
 /**
- * T392 — Settings → Basics owns the couple's *displayed* names, and since
- * `wedding-api` T252 those are read from `couple.<role>.firstName` whenever
- * the config row has a `couple`. Writing only the deprecated
- * `brideName`/`groomName` pair changes nothing any surface shows.
+ * T392/T398 — Settings → Basics owns the couple's *displayed* names, which
+ * the API derives from `couple.<role>.firstName`. Since T398 (hub ADR-0048
+ * Stage 1) that is the only thing it writes.
  *
- * The two assertions that matter are about the **payload**, not the field:
- * the PATCH carries the *whole* `couple` object (`updateWeddingConfig` merges
+ * The assertions that matter are about the **payload**, not the field: the
+ * PATCH carries the *whole* `couple` object (`updateWeddingConfig` merges
  * shallowly, so a partial one replaces the stored digest and drops `id`,
- * `lastName`, `email` and `phoneNumber`), and it carries **no** `couple` at
- * all when the row has none (`coupleSchema` requires `id`, `lastName` and
- * `phoneNumber` — an invented digest would 400 the whole document).
+ * `lastName`, `email` and `phoneNumber`), and it never carries the top-level
+ * `brideName`/`groomName` — not from the name inputs, and not echoed back
+ * from the GET response by a save that touched something else.
  */
-describe('ConfigManager — Basics writes couple.*.firstName (T392)', () => {
+describe('ConfigManager — Basics writes only couple.*.firstName (T392, T398)', () => {
   let fixture: ComponentFixture<ConfigManager>;
   let currentConfig: WeddingConfigResponseDto;
   let queryParamMap: BehaviorSubject<ParamMap>;
@@ -851,24 +850,26 @@ describe('ConfigManager — Basics writes couple.*.firstName (T392)', () => {
     fixture.detectChanges();
   }
 
-  it('sends the complete couple and the deprecated field when the bride is renamed', async () => {
+  function expectNoTopLevelNames(): void {
+    expect(lastUpdate).toBeDefined();
+    expect(lastUpdate).not.toHaveProperty('brideName');
+    expect(lastUpdate).not.toHaveProperty('groomName');
+  }
+
+  it('sends the complete couple when the bride is renamed', async () => {
     currentConfig = { ...BASE_CONFIG, couple: COUPLE };
     await create();
 
     setValue(nameInput('bride'), 'Sarah');
     save();
 
-    expect(lastUpdate).toBeDefined();
-    // The deprecated pair keeps travelling until ADR-0037's contract phase.
-    expect(lastUpdate!.brideName).toBe('Sarah');
-    // …and the digest travels whole: a partial `couple` would *replace* the
-    // stored one, since `updateWeddingConfig` merges shallowly.
+    // The digest travels whole: a partial `couple` would *replace* the stored
+    // one, since `updateWeddingConfig` merges shallowly.
     expect(lastUpdate!.couple).toEqual({
       bride: { ...COUPLE.bride, firstName: 'Sarah' },
       groom: COUPLE.groom,
     });
-    // The invariant `check-config-row.sh` asserts.
-    expect(lastUpdate!.couple!.bride.firstName).toBe(lastUpdate!.brideName);
+    expectNoTopLevelNames();
   });
 
   it('renames the groom without touching the bride', async () => {
@@ -878,25 +879,45 @@ describe('ConfigManager — Basics writes couple.*.firstName (T392)', () => {
     setValue(nameInput('groom'), 'Chris');
     save();
 
-    expect(lastUpdate!.groomName).toBe('Chris');
     expect(lastUpdate!.couple).toEqual({
       bride: COUPLE.bride,
       groom: { ...COUPLE.groom, firstName: 'Chris' },
     });
-    expect(lastUpdate!.brideName).toBe(BASE_CONFIG.brideName);
+    expectNoTopLevelNames();
   });
 
-  it('sends only the deprecated field when the config row has no couple', async () => {
-    currentConfig = { ...BASE_CONFIG };
+  it('does not echo brideName/groomName back when another field is saved', async () => {
+    currentConfig = { ...BASE_CONFIG, couple: COUPLE };
+    await create();
+
+    // Third input in Basics: the tagline.
+    setValue(queryAll<HTMLInputElement>('.fields input')[2], 'Juntos');
+    save();
+
+    expect(lastUpdate!.tagline).toBe('Juntos');
+    expect(lastUpdate!.couple).toEqual(COUPLE);
+    expectNoTopLevelNames();
+  });
+
+  it('keeps showing the edited name after leaving Basics and coming back', async () => {
+    currentConfig = { ...BASE_CONFIG, couple: COUPLE };
     await create();
 
     setValue(nameInput('bride'), 'Sarah');
-    save();
+    for (const section of [2, 0]) {
+      queryAll<HTMLButtonElement>('.rail-item')[section].click();
+      fixture.detectChanges();
+    }
 
-    expect(lastUpdate!.brideName).toBe('Sarah');
-    // No digest can be built from a first name — `coupleSchema` requires
-    // `id`, `lastName` and `phoneNumber` — so none is sent, and the API's
-    // fallback keeps serving the deprecated pair.
-    expect(lastUpdate!.couple).toBeUndefined();
+    expect(nameInput('bride').value).toBe('Sarah');
+  });
+
+  it('locks both names when the config row has no couple to write to', async () => {
+    currentConfig = { ...BASE_CONFIG };
+    await create();
+
+    expect(nameInput('bride').value).toBe('Sara');
+    expect(nameInput('bride').disabled).toBe(true);
+    expect(nameInput('groom').disabled).toBe(true);
   });
 });

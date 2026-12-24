@@ -328,6 +328,22 @@ function weddingConfigAdmin(dietaryPreferencesCount: number): unknown {
   return {
     id: 'e2e-config-1',
     version: 3,
+    // Production's shape: Basics edits the names through `couple` and locks
+    // them without one (T398).
+    couple: {
+      bride: {
+        id: COUPLE_ID,
+        firstName: 'Sara',
+        lastName: 'Bride',
+        phoneNumber: '+34600000001',
+      },
+      groom: {
+        id: 'e2e-groom-1',
+        firstName: 'Christophe',
+        lastName: 'Groom',
+        phoneNumber: '+34600000002',
+      },
+    },
     brideName: 'Sara',
     groomName: 'Christophe',
     tagline: 'Como la trucha al trucho',
